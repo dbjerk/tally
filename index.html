@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tally</title>
+<meta name="theme-color" content="#1d6b4a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tally">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+/* VOICE everyday: a game-night tool
+   IDEA a printed paper score pad: ruled rows, one ink, a felt-green header
+   PICTURE the scoreboard itself, big running totals per player
+   COLOUR paper white, ink, felt green #1d6b4a, red #d6452b for the leader mark
+   TYPE Archivo 800 for totals + system sans
+   LAYOUT one column, max 560px; header band, player rows, sticky "Add hand" bar on phone */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#101512);--card:light-dark(#fff,#18201b);--ink:light-dark(#16201a,#eef3ee);--mute:light-dark(#5d6a61,#9aa89e);--rule:light-dark(#dfe4dc,#2a352e);--felt:light-dark(#1d6b4a,#1f7a53);--felt-ink:#fff;--lead:light-dark(#d6452b,#ff7a5c);--soft:light-dark(#eef4ef,#1c2a22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.big{font-family:Archivo,system-ui,sans-serif;font-weight:800;letter-spacing:-.02em}
+header{background:var(--felt);color:var(--felt-ink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:0}
+.wrap{max-width:560px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:28px;margin:0;line-height:1.05}
+.sub{opacity:.85;font-size:14px;margin:2px 0 14px}
+.tabs{display:flex;gap:4px}
+.tab{flex:1;border:0;background:transparent;color:var(--felt-ink);font:600 15px system-ui,sans-serif;padding:12px 8px;border-radius:10px 10px 0 0;opacity:.8;cursor:pointer}
+.tab[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+button{font:inherit;cursor:pointer}
+.ghost{background:color-mix(in srgb,#fff 16%,transparent);color:var(--felt-ink);border:0;border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px}
+main{padding-block:16px 120px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto 128px;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.who{background:none;border:0;color:var(--ink);text-align:left;padding:4px 0;display:flex;flex-direction:column;gap:2px}
+.who b{font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who small{color:var(--mute);font-size:13px}
+.who:hover b{text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
+.total{font-size:clamp(30px,9vw,42px);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lead .total{color:var(--lead)}
+.lead .who small::before{content:"Leading · "}
+.entry{display:flex;border:1.5px solid var(--rule);border-radius:12px;background:var(--card);overflow:hidden}
+.entry:focus-within{border-color:var(--felt)}
+.sign{width:40px;border:0;background:var(--soft);color:var(--ink);font-size:18px;font-weight:700}
+.entry input{width:100%;border:0;background:transparent;color:var(--ink);font:600 20px system-ui,sans-serif;padding:10px 8px;text-align:right;outline:0}
+.bar{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-top:1px solid var(--rule);padding-block:12px calc(12px + env(safe-area-inset-bottom,0px))}
+.bar .wrap{display:flex;gap:10px}
+.primary{flex:1;background:var(--felt);color:#fff;border:0;border-radius:14px;padding:14px;font-weight:700;font-size:17px;min-height:52px}
+.primary:active{transform:translateY(1px)}
+.second{background:var(--card);color:var(--ink);border:1.5px solid var(--rule);border-radius:14px;padding:0 16px;font-weight:600;min-height:52px}
+.second:disabled{opacity:.4}
+.note{color:var(--mute);font-size:14px;margin:14px 0 0}
+.scroll{overflow-x:auto;border:1px solid var(--rule);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--rule);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;color:var(--mute)}
+thead th{font-size:14px;color:var(--ink)}
+td .run{display:block;font-size:12px;color:var(--mute)}
+tfoot td{font-weight:800;font-size:18px;border-bottom:0;color:var(--ink)}
+.empty{color:var(--mute);text-align:center;padding:32px 12px}
+.setup h2{font-size:22px;margin:4px 0 14px}
+.count{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+.count button{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--rule);background:var(--card);color:var(--ink);font-size:22px;font-weight:700}
+.count span{font-size:40px;min-width:1.4em;text-align:center}
+label.f{display:block;margin-bottom:10px}
+label.f span{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+label.f input{width:100%;font:16px system-ui,sans-serif;padding:12px;border:1.5px solid var(--rule);border-radius:12px;background:var(--card);color:var(--ink)}
+.sheet{position:fixed;inset:0;background:rgb(0 0 0 / .45);display:flex;align-items:flex-end;justify-content:center;z-index:5}
+.panel{background:var(--bg);width:100%;max-width:560px;max-height:85vh;overflow:auto;border-radius:18px 18px 0 0;padding:20px max(5vw,16px) calc(20px + env(safe-area-inset-bottom,0px))}
+.panel .top{margin-bottom:12px}
+.panel h3{margin:0;font-size:24px}
+.x{border:0;background:var(--soft);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:600}
+.sum{color:var(--mute);font-size:14px;margin:12px 0 0;overflow-wrap:anywhere}
+.confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--soft);border-radius:12px;padding:12px;margin-bottom:12px}
+.confirm p{margin:0;flex:1 1 180px}
+.danger{background:var(--lead);color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:700}
+@media(prefers-reduced-motion:no-preference){.bump{animation:bump .35s ease}@keyframes bump{40%{transform:scale(1.12)}}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top"><h1 class="big">Tally</h1><button class="ghost" id="newBtn">New game</button></div>
+  <p class="sub" id="sub">Score pad</p>
+  <div class="tabs" role="tablist" id="tabs">
+    <button class="tab" role="tab" data-t="score" aria-selected="true">Scores</button>
+    <button class="tab" role="tab" data-t="log" aria-selected="false">Round log</button>
+  </div>
+</div></header>
+<main class="wrap" id="main"></main>
+<div class="bar" id="bar"><div class="wrap">
+  <button class="second" id="undoBtn">Undo</button>
+  <button class="primary" id="addBtn">Add hand</button>
+</div></div>
+<div class="sheet" id="sheet" hidden><div class="panel" id="panel"></div></div>
+
+<script>
+{
+const KEY='tally-scorepad-v1';
+const sample={players:['Dane','Maya','Luis','Rosa'],rounds:[[12,8,-5,20],[0,15,10,5],[25,-10,30,10]],view:'score',sample:true};
+let S;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const fmt=n=>n<0?'−'+Math.abs(n):String(n);
+const totals=()=>S.players.map((_,i)=>S.rounds.reduce((a,r)=>a+(r[i]||0),0));
+let setupN=4,setupNames=[],confirmNew=false,neg=[];
+const $=id=>document.getElementById(id);
+
+function render(){
+  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.t===S.view));
+  const setup=S.view==='setup';
+  $('tabs').hidden=setup;$('bar').hidden=setup||S.view==='log';$('newBtn').hidden=setup;
+  $('sub').textContent=setup?'Set up a new game':(S.players.length+' players · '+(S.rounds.length?'hand '+(S.rounds.length+1)+' next':'first hand'))+(S.sample?' · sample game':'');
+  $('undoBtn').disabled=!S.rounds.length;
+  if(setup) return renderSetup();
+  if(S.view==='log') return renderLog();
+  renderScore();
+}
+
+function confirmBox(){
+  return confirmNew?`<div class="confirm"><p>Start a new game? This clears the current scores.</p><button class="danger" id="yesNew">Clear and start</button><button class="x" id="noNew">Cancel</button></div>`:'';
+}
+
+function renderScore(){
+  const t=totals(),hi=S.rounds.length?Math.max(...t):null;
+  if(neg.length!==S.players.length) neg=S.players.map(()=>false);
+  $('main').innerHTML=confirmBox()+S.players.map((p,i)=>`
+    <div class="row${t[i]===hi?' lead':''}">
+      <button class="who" data-p="${i}"><b>${esc(p)}</b><small>${S.rounds.length} hands · see log</small></button>
+      <div class="total big" id="t${i}">${fmt(t[i])}</div>
+      <div class="entry"><button class="sign" data-s="${i}" aria-label="Toggle minus">${neg[i]?'−':'+'}</button>
+      <input id="in${i}" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0" aria-label="${esc(p)} score this hand"></div>
+    </div>`).join('')+`<p class="note">Type each score for the hand, then tap Add hand. Blank counts as 0. Tap a name to see their math.</p>`;
+  bindConfirm();
+}
+
+function renderLog(){
+  const t=totals();
+  if(!S.rounds.length){$('main').innerHTML=confirmBox()+'<div class="scroll"><p class="empty">No hands scored yet.</p></div>';return bindConfirm();}
+  const run=S.players.map(()=>0);
+  const rows=S.rounds.map((r,k)=>`<tr><td>Hand ${k+1}</td>${r.map((v,i)=>{run[i]+=v;return `<td>${fmt(v)}<span class="run">= ${fmt(run[i])}</span></td>`}).join('')}</tr>`).join('');
+  $('main').innerHTML=confirmBox()+`<div class="scroll"><table><thead><tr><th></th>${S.players.map(p=>`<th>${esc(p)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody><tfoot><tr><td>Total</td>${t.map(v=>`<td>${fmt(v)}</td>`).join('')}</tr></tfoot></table></div><p class="note">Each cell shows that hand's points and the running total under it.</p>`;
+  bindConfirm();
+}
+
+function renderSetup(){
+  while(setupNames.length<setupN) setupNames.push('');
+  $('main').innerHTML=`<section class="setup"><h2>How many players?</h2>
+    <div class="count"><button id="minus" aria-label="Fewer players">−</button><span class="big">${setupN}</span><button id="plus" aria-label="More players">+</button></div>
+    <form id="form">${Array.from({length:setupN},(_,i)=>`<label class="f"><span>Player ${i+1}</span><input id="name${i}" value="${esc(setupNames[i])}" placeholder="Player ${i+1}" autocomplete="off"></label>`).join('')}
+    <button class="primary" style="width:100%;margin-top:8px">Start game</button></form>
+    ${S.players.length&&!S.sample?'<p class="note"><button class="x" id="back">Back to current game</button></p>':''}</section>`;
+  const keep=()=>{for(let i=0;i<setupN;i++)setupNames[i]=$('name'+i).value};
+  $('minus').onclick=()=>{keep();if(setupN>1){setupN--;render()}};
+  $('plus').onclick=()=>{keep();if(setupN<12){setupN++;render()}};
+  $('form').onsubmit=e=>{e.preventDefault();keep();
+    S={players:setupNames.slice(0,setupN).map((n,i)=>n.trim()||'Player '+(i+1)),rounds:[],view:'score'};
+    neg=[];save();render();$('in0')?.focus();};
+  if($('back')) $('back').onclick=()=>{S.view='score';render()};
+}
+
+function bindConfirm(){
+  if(!confirmNew) return;
+  $('yesNew').onclick=()=>{confirmNew=false;setupNames=S.sample?[]:S.players.slice();setupN=S.sample?4:S.players.length;S={players:[],rounds:[],view:'setup'};save();render()};
+  $('noNew').onclick=()=>{confirmNew=false;render()};
+}
+
+function openPlayer(i){
+  let run=0;const parts=[];
+  const rows=S.rounds.map((r,k)=>{run+=r[i];parts.push(fmt(r[i]));return `<tr><td>Hand ${k+1}</td><td>${r[i]<0?'':'+'}${fmt(r[i])}</td><td><b>${fmt(run)}</b></td></tr>`}).join('');
+  $('panel').innerHTML=`<div class="top"><h3 class="big">${esc(S.players[i])}</h3><button class="x" id="close">Done</button></div>
+    ${S.rounds.length?`<div class="scroll"><table><thead><tr><th>Hand</th><th>Points</th><th>Running</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="sum">${parts.join(' + ').replace(/\+ −/g,'− ')} = <b>${fmt(run)}</b></p>`:'<p class="empty">No hands scored yet.</p>'}`;
+  $('sheet').hidden=false;$('close').onclick=()=>$('sheet').hidden=true;
+}
+
+$('sheet').onclick=e=>{if(e.target.id==='sheet')$('sheet').hidden=true};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('sheet').hidden=true});
+$('tabs').onclick=e=>{const t=e.target.closest('.tab');if(!t)return;S.view=t.dataset.t;save();render()};
+$('newBtn').onclick=()=>{confirmNew=true;render()};
+$('main').onclick=e=>{
+  const p=e.target.closest('[data-p]');if(p) return openPlayer(+p.dataset.p);
+  const s=e.target.closest('[data-s]');if(s){const i=+s.dataset.s;neg[i]=!neg[i];s.textContent=neg[i]?'−':'+';$('in'+i).focus();}
+};
+$('main').addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||!e.target.id?.startsWith('in'))return;
+  e.preventDefault();const i=+e.target.id.slice(2);
+  if($('in'+(i+1))) $('in'+(i+1)).focus(); else addHand();
+});
+function addHand(){
+  const r=S.players.map((_,i)=>{const v=parseInt(($('in'+i).value||'').replace(/[^0-9]/g,''),10)||0;return neg[i]?-v:v});
+  if(S.sample){S.sample=false}
+  S.rounds.push(r);neg=[];save();render();
+  S.players.forEach((_,i)=>{const el=$('t'+i);if(el&&r[i]){el.classList.add('bump')}});
+  $('in0')?.focus({preventScroll:true});
+}
+$('addBtn').onclick=addHand;
+$('undoBtn').onclick=()=>{if(!S.rounds.length)return;S.rounds.pop();save();render()};
+
+function start(data){
+  let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  S=(data&&data.players)?data:(saved&&saved.players?saved:JSON.parse(JSON.stringify(sample)));
+  render();
+}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+<script>
+if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+</script>
+</body>
+</html>
