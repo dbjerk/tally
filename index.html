@@ -12,84 +12,104 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday: a game-night tool
-   IDEA a printed paper score pad: ruled rows, one ink, a felt-green header
-   PICTURE the scoreboard itself, big running totals per player
-   COLOUR paper white, ink, felt green #1d6b4a, red #d6452b for the leader mark
-   TYPE Archivo 800 for totals + system sans
-   LAYOUT one column, max 560px; header band, player rows, sticky "Add hand" bar on phone */
 :root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#101512);--card:light-dark(#fff,#18201b);--ink:light-dark(#16201a,#eef3ee);--mute:light-dark(#5d6a61,#9aa89e);--rule:light-dark(#dfe4dc,#2a352e);--felt:light-dark(#1d6b4a,#1f7a53);--felt-ink:#fff;--lead:light-dark(#d6452b,#ff7a5c);--soft:light-dark(#eef4ef,#1c2a22)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer;color:inherit}
 .big{font-family:Archivo,system-ui,sans-serif;font-weight:800;letter-spacing:-.02em}
-header{background:var(--felt);color:var(--felt-ink);padding-top:calc(env(safe-area-inset-top,0px) + 28px);padding-bottom:0}
+header{display:flow-root;background:var(--felt);color:var(--felt-ink);padding-top:calc(env(safe-area-inset-top,0px) + 28px)}
 .wrap{max-width:560px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
-h1{font-size:28px;margin:0;line-height:1.05}
-.sub{opacity:.85;font-size:14px;margin:2px 0 14px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px}
+h1{font-size:28px;margin:0;line-height:1.05;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sub{opacity:.85;font-size:14px;margin:4px 0 14px}
 .tabs{display:flex;gap:4px}
-.tab{flex:1;border:0;background:transparent;color:var(--felt-ink);font:600 15px system-ui,sans-serif;padding:12px 8px;border-radius:10px 10px 0 0;opacity:.8;cursor:pointer}
+.tab{flex:1;border:0;background:transparent;color:var(--felt-ink);font-weight:600;font-size:15px;padding:12px 8px;border-radius:10px 10px 0 0;opacity:.8}
 .tab[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
-button{font:inherit;cursor:pointer}
-.ghost{background:color-mix(in srgb,#fff 16%,transparent);color:var(--felt-ink);border:0;border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px}
-main{padding-block:16px 120px}
+.ghost{background:color-mix(in srgb,#fff 16%,transparent);color:var(--felt-ink);border:0;border-radius:999px;padding:9px 15px;font-weight:600;font-size:15px;white-space:nowrap;min-height:40px}
+.back{padding-left:10px}
+main{padding-block:16px 130px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto 128px;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--rule)}
-.who{background:none;border:0;color:var(--ink);text-align:left;padding:4px 0;display:flex;flex-direction:column;gap:2px}
+.who{background:none;border:0;text-align:left;padding:4px 0;display:flex;flex-direction:column;gap:2px}
 .who b{font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .who small{color:var(--mute);font-size:13px}
-.who:hover b{text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
 .total{font-size:clamp(30px,9vw,42px);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .lead .total{color:var(--lead)}
 .lead .who small::before{content:"Leading · "}
 .entry{display:flex;border:1.5px solid var(--rule);border-radius:12px;background:var(--card);overflow:hidden}
 .entry:focus-within{border-color:var(--felt)}
-.sign{width:40px;border:0;background:var(--soft);color:var(--ink);font-size:18px;font-weight:700}
+.sign{width:40px;border:0;background:var(--soft);font-size:18px;font-weight:700}
 .entry input{width:100%;border:0;background:transparent;color:var(--ink);font:600 20px system-ui,sans-serif;padding:10px 8px;text-align:right;outline:0}
 .bar{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-top:1px solid var(--rule);padding-block:12px calc(12px + env(safe-area-inset-bottom,0px))}
 .bar .wrap{display:flex;gap:10px}
 .primary{flex:1;background:var(--felt);color:#fff;border:0;border-radius:14px;padding:14px;font-weight:700;font-size:17px;min-height:52px}
-.primary:active{transform:translateY(1px)}
-.second{background:var(--card);color:var(--ink);border:1.5px solid var(--rule);border-radius:14px;padding:0 16px;font-weight:600;min-height:52px}
+.second{background:var(--card);border:1.5px solid var(--rule);border-radius:14px;padding:0 16px;font-weight:600;min-height:52px}
 .second:disabled{opacity:.4}
 .note{color:var(--mute);font-size:14px;margin:14px 0 0}
 .scroll{overflow-x:auto;border:1px solid var(--rule);border-radius:12px;background:var(--card)}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 th,td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--rule);white-space:nowrap}
 th:first-child,td:first-child{text-align:left;color:var(--mute)}
-thead th{font-size:14px;color:var(--ink)}
+thead th{font-size:14px}
 td .run{display:block;font-size:12px;color:var(--mute)}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--soft)}
 tfoot td{font-weight:800;font-size:18px;border-bottom:0;color:var(--ink)}
 .empty{color:var(--mute);text-align:center;padding:32px 12px}
-.setup h2{font-size:22px;margin:4px 0 14px}
-.count{display:flex;align-items:center;gap:16px;margin-bottom:18px}
-.count button{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--rule);background:var(--card);color:var(--ink);font-size:22px;font-weight:700}
-.count span{font-size:40px;min-width:1.4em;text-align:center}
+.game{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--rule);border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.game:hover{border-color:var(--felt)}
+.ghead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ghead b{font-size:22px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ghead small{color:var(--mute);font-size:13px;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{background:var(--soft);border-radius:999px;padding:4px 10px;font-size:14px;white-space:nowrap;border:0}
+.chip b{font-variant-numeric:tabular-nums}
+.chip.lead{background:color-mix(in srgb,var(--lead) 16%,var(--card));color:var(--ink)}
+button.chip{min-height:36px;padding:6px 12px}
+button.chip[aria-pressed=true]{background:var(--felt);color:#fff}
+.form h2{font-size:20px;margin:22px 0 10px}
+.form h2:first-child{margin-top:4px}
 label.f{display:block;margin-bottom:10px}
 label.f span{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
-label.f input{width:100%;font:16px system-ui,sans-serif;padding:12px;border:1.5px solid var(--rule);border-radius:12px;background:var(--card);color:var(--ink)}
-.sheet{position:fixed;inset:0;background:rgb(0 0 0 / .45);display:flex;align-items:flex-end;justify-content:center;z-index:5}
-.panel{background:var(--bg);width:100%;max-width:560px;max-height:85vh;overflow:auto;border-radius:18px 18px 0 0;padding:20px max(5vw,16px) calc(20px + env(safe-area-inset-bottom,0px))}
-.panel .top{margin-bottom:12px}
-.panel h3{margin:0;font-size:24px}
-.x{border:0;background:var(--soft);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:600}
-.sum{color:var(--mute);font-size:14px;margin:12px 0 0;overflow-wrap:anywhere}
-.confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--soft);border-radius:12px;padding:12px;margin-bottom:12px}
+input.t{width:100%;font:16px system-ui,sans-serif;padding:12px;border:1.5px solid var(--rule);border-radius:12px;background:var(--card);color:var(--ink)}
+input.t:focus{outline:0;border-color:var(--felt)}
+.count{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+.round{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--rule);background:var(--card);font-size:22px;font-weight:700}
+.count span{font-size:40px;min-width:1.4em;text-align:center}
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:transparent;border-radius:9px;padding:10px;font-weight:600;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 2px rgb(0 0 0 / .12)}
+.prow{display:grid;grid-template-columns:28px minmax(0,1fr) 44px 44px 44px;gap:6px;align-items:center;margin-bottom:8px}
+.prow .n{color:var(--mute);font-weight:700;text-align:center}
+.ib{height:44px;border:1.5px solid var(--rule);background:var(--card);border-radius:12px;font-size:18px;font-weight:700}
+.ib:disabled{opacity:.3}
+.ib.rm{color:var(--lead)}
+.confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--soft);border-radius:12px;padding:12px;margin:0 0 12px}
 .confirm p{margin:0;flex:1 1 180px}
 .danger{background:var(--lead);color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:700}
+.x{border:0;background:var(--soft);border-radius:999px;padding:9px 15px;font-weight:600}
+.link{background:none;border:0;color:var(--lead);font-weight:600;padding:12px 0;margin-top:20px}
+.sheet{position:fixed;inset:0;background:rgb(0 0 0 / .45);display:flex;align-items:flex-end;justify-content:center;z-index:5}
+.panel{background:var(--bg);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:20px max(5vw,16px) calc(20px + env(safe-area-inset-bottom,0px))}
+.panel .top{margin-bottom:12px}
+.panel h3{margin:0;font-size:24px}
+.sum{color:var(--mute);font-size:14px;margin:12px 0 0;overflow-wrap:anywhere}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:10px;align-items:center;margin-bottom:8px}
+.hrow b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.actions{display:flex;gap:10px;margin-top:16px}
 @media(prefers-reduced-motion:no-preference){.bump{animation:bump .35s ease}@keyframes bump{40%{transform:scale(1.12)}}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-  <div class="top"><h1 class="big">Tally</h1><button class="ghost" id="newBtn">New game</button></div>
-  <p class="sub" id="sub">Score pad</p>
+  <div class="top" id="top"></div>
+  <p class="sub" id="sub"></p>
   <div class="tabs" role="tablist" id="tabs">
-    <button class="tab" role="tab" data-t="score" aria-selected="true">Scores</button>
-    <button class="tab" role="tab" data-t="log" aria-selected="false">Round log</button>
+    <button class="tab" role="tab" data-t="score">Scores</button>
+    <button class="tab" role="tab" data-t="log">Round log</button>
   </div>
 </div></header>
 <main class="wrap" id="main"></main>
@@ -101,117 +121,207 @@ label.f input{width:100%;font:16px system-ui,sans-serif;padding:12px;border:1.5p
 
 <script>
 {
-const KEY='tally-scorepad-v1';
-const sample={players:['Dane','Maya','Luis','Rosa'],rounds:[[12,8,-5,20],[0,15,10,5],[25,-10,30,10]],view:'score',sample:true};
-let S;
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const fmt=n=>n<0?'−'+Math.abs(n):String(n);
-const totals=()=>S.players.map((_,i)=>S.rounds.reduce((a,r)=>a+(r[i]||0),0));
-let setupN=4,setupNames=[],confirmNew=false,neg=[];
+const KEY='tally-v2',OLD='tally-scorepad-v1';
+const PRESETS=[['Rummikub',0],['Yaniv',1],['Hearts',1],['Phase 10',1],['Golf',1],['Uno',0]];
 const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const fmt=n=>n<0?'−'+Math.abs(n):String(n);
+let S={games:[],cur:null,view:'home'};
+let neg={},ask=null,draft=null;
+
+function load(){
+  try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.games))S=d;}catch(e){}
+  try{
+    const o=JSON.parse(localStorage.getItem(OLD));
+    if(o&&o.players&&o.players.length&&!o.sample&&!S.games.length){
+      const ps=o.players.map(n=>({id:uid(),name:n}));
+      S.games.push({id:uid(),name:'Game 1',low:false,players:ps,rounds:o.rounds.map(r=>({t:Date.now(),s:Object.fromEntries(ps.map((p,i)=>[p.id,r[i]||0]))})),updated:Date.now()});
+    }
+  }catch(e){}
+  if(!S.games.find(g=>g.id===S.cur)){S.cur=null;S.view='home';}
+}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const G=()=>S.games.find(g=>g.id===S.cur);
+const totals=g=>g.players.map(p=>g.rounds.reduce((a,r)=>a+(r.s[p.id]||0),0));
+const best=g=>{if(!g.rounds.length)return null;const t=totals(g);return g.low?Math.min(...t):Math.max(...t)};
+const when=ts=>{const d=new Date(ts),n=new Date();return d.toDateString()===n.toDateString()?'Today':d.toLocaleDateString(undefined,{month:'short',day:'numeric'})};
+const go=(view,id)=>{if(id!==undefined)S.cur=id;S.view=view;ask=null;neg={};save();render();scrollTo(0,0)};
 
 function render(){
+  const g=G(),inGame=g&&['score','log','edit'].includes(S.view);
+  $('tabs').hidden=!inGame||S.view==='edit';
+  $('bar').hidden=!(inGame&&S.view==='score');
   document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.t===S.view));
-  const setup=S.view==='setup';
-  $('tabs').hidden=setup;$('bar').hidden=setup||S.view==='log';$('newBtn').hidden=setup;
-  $('sub').textContent=setup?'Set up a new game':(S.players.length+' players · '+(S.rounds.length?'hand '+(S.rounds.length+1)+' next':'first hand'))+(S.sample?' · sample game':'');
-  $('undoBtn').disabled=!S.rounds.length;
-  if(setup) return renderSetup();
-  if(S.view==='log') return renderLog();
-  renderScore();
+  if(S.view==='new'){
+    $('top').innerHTML=`<button class="ghost back" id="hBack">‹ Games</button><h1 class="big">New game</h1><span style="width:40px"></span>`;
+    $('sub').textContent='Name it, pick the players';
+    return renderNew();
+  }
+  if(inGame){
+    $('top').innerHTML=S.view==='edit'
+      ?`<button class="ghost back" id="hBack" hidden></button><h1 class="big">Edit game</h1><button class="ghost" id="hDone">Done</button>`
+      :`<button class="ghost back" id="hBack">‹ Games</button><button class="ghost" id="hEdit">Edit</button>`;
+    $('sub').innerHTML=S.view==='edit'?'Names, turn order and scoring':`<span class="big" style="font-size:28px;display:block;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(g.name)}</span>${g.players.length} players · ${g.rounds.length?'hand '+(g.rounds.length+1)+' next':'first hand'} · ${g.low?'low':'high'} score wins`;
+    $('undoBtn').disabled=!g.rounds.length;
+    return S.view==='edit'?renderEdit(g):S.view==='log'?renderLog(g):renderScore(g);
+  }
+  $('top').innerHTML=`<h1 class="big">Tally</h1><button class="ghost" id="hNew">+ New game</button>`;
+  $('sub').textContent=S.games.length?S.games.length+(S.games.length>1?' games':' game')+' in progress':'Score pad for game night';
+  renderHome();
 }
 
-function confirmBox(){
-  return confirmNew?`<div class="confirm"><p>Start a new game? This clears the current scores.</p><button class="danger" id="yesNew">Clear and start</button><button class="x" id="noNew">Cancel</button></div>`:'';
+function renderHome(){
+  const list=[...S.games].sort((a,b)=>b.updated-a.updated);
+  $('main').innerHTML=list.length?list.map(g=>{
+    const t=totals(g),b=best(g);
+    return `<button class="game" data-g="${g.id}"><div class="ghead"><b class="big">${esc(g.name)}</b><small>${g.rounds.length} hands · ${when(g.updated)}</small></div>
+    <div class="chips">${g.players.map((p,i)=>`<span class="chip${t[i]===b?' lead':''}">${esc(p.name)} <b>${fmt(t[i])}</b></span>`).join('')}</div></button>`}).join('')
+    :`<div class="empty"><p class="big" style="font-size:24px;color:var(--ink);margin:0 0 6px">No games yet</p><p style="margin:0 0 18px">Start one for each game you play and come back to it any time.</p><button class="primary" id="emptyNew" style="width:100%;max-width:320px">Start a game</button></div>`;
 }
 
-function renderScore(){
-  const t=totals(),hi=S.rounds.length?Math.max(...t):null;
-  if(neg.length!==S.players.length) neg=S.players.map(()=>false);
-  $('main').innerHTML=confirmBox()+S.players.map((p,i)=>`
-    <div class="row${t[i]===hi?' lead':''}">
-      <button class="who" data-p="${i}"><b>${esc(p)}</b><small>${S.rounds.length} hands · see log</small></button>
-      <div class="total big" id="t${i}">${fmt(t[i])}</div>
-      <div class="entry"><button class="sign" data-s="${i}" aria-label="Toggle minus">${neg[i]?'−':'+'}</button>
-      <input id="in${i}" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0" aria-label="${esc(p)} score this hand"></div>
+function renderNew(){
+  const d=draft;
+  while(d.names.length<d.n)d.names.push('');
+  const recent=[...S.games].sort((a,b)=>b.updated-a.updated).slice(0,3);
+  $('main').innerHTML=`<form class="form" id="nf">
+    <h2>Game</h2>
+    <label class="f"><span>Name</span><input class="t" id="gName" value="${esc(d.name)}" placeholder="Rummikub" autocomplete="off"></label>
+    <div class="chips" style="margin:0 0 14px">${PRESETS.map(([n])=>`<button type="button" class="chip" data-preset="${esc(n)}" aria-pressed="${d.name===n}">${esc(n)}</button>`).join('')}</div>
+    <div class="seg" id="lowSeg"><button type="button" data-low="0" aria-pressed="${!d.low}">High score wins</button><button type="button" data-low="1" aria-pressed="${d.low}">Low score wins</button></div>
+    <h2>Players</h2>
+    ${recent.length?`<div class="chips" style="margin:-2px 0 14px">${recent.map(g=>`<button type="button" class="chip" data-copy="${g.id}">Same as ${esc(g.name)}</button>`).join('')}</div>`:''}
+    <div class="count"><button type="button" class="round" id="minus" aria-label="Fewer players">−</button><span class="big">${d.n}</span><button type="button" class="round" id="plus" aria-label="More players">+</button></div>
+    ${Array.from({length:d.n},(_,i)=>`<label class="f"><span>${i===0?'Player 1 (goes first)':'Player '+(i+1)}</span><input class="t pn" data-i="${i}" value="${esc(d.names[i])}" placeholder="Player ${i+1}" autocomplete="off"></label>`).join('')}
+    <button class="primary" style="width:100%;margin-top:10px">Start game</button></form>`;
+}
+
+function renderScore(g){
+  const t=totals(g),b=best(g);
+  $('main').innerHTML=g.players.map((p,i)=>`
+    <div class="row${t[i]===b?' lead':''}">
+      <button class="who" data-p="${p.id}"><b>${esc(p.name)}</b><small>${g.rounds.length} hands · see log</small></button>
+      <div class="total big" id="t-${p.id}">${fmt(t[i])}</div>
+      <div class="entry"><button class="sign" data-s="${p.id}" aria-label="Toggle minus">${neg[p.id]?'−':'+'}</button>
+      <input id="in-${p.id}" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0" aria-label="${esc(p.name)} score this hand"></div>
     </div>`).join('')+`<p class="note">Type each score for the hand, then tap Add hand. Blank counts as 0. Tap a name to see their math.</p>`;
-  bindConfirm();
 }
 
-function renderLog(){
-  const t=totals();
-  if(!S.rounds.length){$('main').innerHTML=confirmBox()+'<div class="scroll"><p class="empty">No hands scored yet.</p></div>';return bindConfirm();}
-  const run=S.players.map(()=>0);
-  const rows=S.rounds.map((r,k)=>`<tr><td>Hand ${k+1}</td>${r.map((v,i)=>{run[i]+=v;return `<td>${fmt(v)}<span class="run">= ${fmt(run[i])}</span></td>`}).join('')}</tr>`).join('');
-  $('main').innerHTML=confirmBox()+`<div class="scroll"><table><thead><tr><th></th>${S.players.map(p=>`<th>${esc(p)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody><tfoot><tr><td>Total</td>${t.map(v=>`<td>${fmt(v)}</td>`).join('')}</tr></tfoot></table></div><p class="note">Each cell shows that hand's points and the running total under it.</p>`;
-  bindConfirm();
+function renderLog(g){
+  if(!g.rounds.length){$('main').innerHTML='<div class="scroll"><p class="empty">No hands scored yet.</p></div>';return;}
+  const run={};g.players.forEach(p=>run[p.id]=0);
+  const rows=g.rounds.map((r,k)=>`<tr data-h="${k}"><td>Hand ${k+1}</td>${g.players.map(p=>{const v=r.s[p.id]||0;run[p.id]+=v;return `<td>${fmt(v)}<span class="run">= ${fmt(run[p.id])}</span></td>`}).join('')}</tr>`).join('');
+  $('main').innerHTML=`<div class="scroll"><table><thead><tr><th></th>${g.players.map(p=>`<th>${esc(p.name)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody><tfoot><tr><td>Total</td>${totals(g).map(v=>`<td>${fmt(v)}</td>`).join('')}</tr></tfoot></table></div><p class="note">Each cell shows that hand's points and the running total under it. Tap a hand to fix it.</p>`;
 }
 
-function renderSetup(){
-  while(setupNames.length<setupN) setupNames.push('');
-  $('main').innerHTML=`<section class="setup"><h2>How many players?</h2>
-    <div class="count"><button id="minus" aria-label="Fewer players">−</button><span class="big">${setupN}</span><button id="plus" aria-label="More players">+</button></div>
-    <form id="form">${Array.from({length:setupN},(_,i)=>`<label class="f"><span>Player ${i+1}</span><input id="name${i}" value="${esc(setupNames[i])}" placeholder="Player ${i+1}" autocomplete="off"></label>`).join('')}
-    <button class="primary" style="width:100%;margin-top:8px">Start game</button></form>
-    ${S.players.length&&!S.sample?'<p class="note"><button class="x" id="back">Back to current game</button></p>':''}</section>`;
-  const keep=()=>{for(let i=0;i<setupN;i++)setupNames[i]=$('name'+i).value};
-  $('minus').onclick=()=>{keep();if(setupN>1){setupN--;render()}};
-  $('plus').onclick=()=>{keep();if(setupN<12){setupN++;render()}};
-  $('form').onsubmit=e=>{e.preventDefault();keep();
-    S={players:setupNames.slice(0,setupN).map((n,i)=>n.trim()||'Player '+(i+1)),rounds:[],view:'score'};
-    neg=[];save();render();$('in0')?.focus();};
-  if($('back')) $('back').onclick=()=>{S.view='score';render()};
+function renderEdit(g){
+  $('main').innerHTML=`<div class="form">
+    <h2>Game</h2>
+    <label class="f"><span>Name</span><input class="t" id="eName" value="${esc(g.name)}" autocomplete="off"></label>
+    <div class="seg" id="lowSeg"><button type="button" data-low="0" aria-pressed="${!g.low}">High score wins</button><button type="button" data-low="1" aria-pressed="${!!g.low}">Low score wins</button></div>
+    <h2>Players in turn order</h2>
+    ${g.players.map((p,i)=>ask===('rm'+p.id)?`<div class="confirm"><p>Remove ${esc(p.name)} and their scores?</p><button class="danger" data-rmyes="${p.id}">Remove</button><button class="x" data-cancel>Keep</button></div>`:`
+    <div class="prow"><span class="n">${i+1}</span><input class="t en" data-id="${p.id}" value="${esc(p.name)}" aria-label="Player ${i+1} name" autocomplete="off">
+    <button class="ib" data-up="${i}" ${i===0?'disabled':''} aria-label="Move up">↑</button><button class="ib" data-down="${i}" ${i===g.players.length-1?'disabled':''} aria-label="Move down">↓</button><button class="ib rm" data-rm="${p.id}" ${g.players.length<2?'disabled':''} aria-label="Remove">×</button></div>`).join('')}
+    <button class="second" id="addP" style="width:100%">+ Add player</button>
+    <p class="note">New players start at 0 for hands already played.</p>
+    ${g.rounds.length?(ask==='reset'?`<div class="confirm" style="margin-top:20px"><p>Clear all ${g.rounds.length} hands and start this game over with the same players?</p><button class="danger" id="resetYes">Clear scores</button><button class="x" data-cancel>Cancel</button></div>`:'<button class="link" id="reset">Clear scores and start over</button><br>'):''}
+    ${ask==='del'?`<div class="confirm" style="margin-top:12px"><p>Delete ${esc(g.name)} for good?</p><button class="danger" id="delYes">Delete game</button><button class="x" data-cancel>Cancel</button></div>`:'<button class="link" id="del" style="margin-top:4px">Delete this game</button>'}
+  </div>`;
 }
 
-function bindConfirm(){
-  if(!confirmNew) return;
-  $('yesNew').onclick=()=>{confirmNew=false;setupNames=S.sample?[]:S.players.slice();setupN=S.sample?4:S.players.length;S={players:[],rounds:[],view:'setup'};save();render()};
-  $('noNew').onclick=()=>{confirmNew=false;render()};
-}
-
-function openPlayer(i){
-  let run=0;const parts=[];
-  const rows=S.rounds.map((r,k)=>{run+=r[i];parts.push(fmt(r[i]));return `<tr><td>Hand ${k+1}</td><td>${r[i]<0?'':'+'}${fmt(r[i])}</td><td><b>${fmt(run)}</b></td></tr>`}).join('');
-  $('panel').innerHTML=`<div class="top"><h3 class="big">${esc(S.players[i])}</h3><button class="x" id="close">Done</button></div>
-    ${S.rounds.length?`<div class="scroll"><table><thead><tr><th>Hand</th><th>Points</th><th>Running</th></tr></thead><tbody>${rows}</tbody></table></div>
+function openPlayer(pid){
+  const g=G(),p=g.players.find(x=>x.id===pid);let run=0;const parts=[];
+  const rows=g.rounds.map((r,k)=>{const v=r.s[pid]||0;run+=v;parts.push(fmt(v));return `<tr data-h="${k}"><td>Hand ${k+1}</td><td>${v<0?'':'+'}${fmt(v)}</td><td><b>${fmt(run)}</b></td></tr>`}).join('');
+  $('panel').innerHTML=`<div class="top"><h3 class="big">${esc(p.name)}</h3><button class="x" id="close">Done</button></div>
+    ${g.rounds.length?`<div class="scroll"><table><thead><tr><th>Hand</th><th>Points</th><th>Running</th></tr></thead><tbody>${rows}</tbody></table></div>
     <p class="sum">${parts.join(' + ').replace(/\+ −/g,'− ')} = <b>${fmt(run)}</b></p>`:'<p class="empty">No hands scored yet.</p>'}`;
-  $('sheet').hidden=false;$('close').onclick=()=>$('sheet').hidden=true;
+  $('sheet').hidden=false;
 }
 
-$('sheet').onclick=e=>{if(e.target.id==='sheet')$('sheet').hidden=true};
-document.addEventListener('keydown',e=>{if(e.key==='Escape')$('sheet').hidden=true});
-$('tabs').onclick=e=>{const t=e.target.closest('.tab');if(!t)return;S.view=t.dataset.t;save();render()};
-$('newBtn').onclick=()=>{confirmNew=true;render()};
-$('main').onclick=e=>{
-  const p=e.target.closest('[data-p]');if(p) return openPlayer(+p.dataset.p);
-  const s=e.target.closest('[data-s]');if(s){const i=+s.dataset.s;neg[i]=!neg[i];s.textContent=neg[i]?'−':'+';$('in'+i).focus();}
-};
-$('main').addEventListener('keydown',e=>{
-  if(e.key!=='Enter'||!e.target.id?.startsWith('in'))return;
-  e.preventDefault();const i=+e.target.id.slice(2);
-  if($('in'+(i+1))) $('in'+(i+1)).focus(); else addHand();
-});
+function openHand(k){
+  const g=G(),r=g.rounds[k];
+  $('panel').innerHTML=`<div class="top"><h3 class="big">Hand ${k+1}</h3><button class="x" id="close">Cancel</button></div>
+    <form id="hf">${g.players.map(p=>`<div class="hrow"><b>${esc(p.name)}</b><input class="t" style="text-align:right;font-weight:600" data-hp="${p.id}" inputmode="text" value="${r.s[p.id]||0}" autocomplete="off"></div>`).join('')}
+    <p class="note" style="margin-top:4px">Use a minus sign for negative scores.</p>
+    <div class="actions"><button type="button" class="second" id="hDel">Delete hand</button><button class="primary">Save</button></div></form>`;
+  $('sheet').hidden=false;
+  $('hf').onsubmit=e=>{e.preventDefault();
+    document.querySelectorAll('[data-hp]').forEach(inp=>{const v=parseInt(inp.value.replace(/[−–]/g,'-').replace(/[^0-9-]/g,''),10);r.s[inp.dataset.hp]=isNaN(v)?0:v});
+    g.updated=Date.now();save();$('sheet').hidden=true;render();};
+  $('hDel').onclick=()=>{
+    if($('hDel').dataset.sure){g.rounds.splice(k,1);g.updated=Date.now();save();$('sheet').hidden=true;render();return;}
+    $('hDel').dataset.sure=1;$('hDel').textContent='Tap again to delete';$('hDel').style.color='var(--lead)';};
+}
+
+function newGame(){draft={name:'',low:false,n:4,names:[]};go('new');}
 function addHand(){
-  const r=S.players.map((_,i)=>{const v=parseInt(($('in'+i).value||'').replace(/[^0-9]/g,''),10)||0;return neg[i]?-v:v});
-  if(S.sample){S.sample=false}
-  S.rounds.push(r);neg=[];save();render();
-  S.players.forEach((_,i)=>{const el=$('t'+i);if(el&&r[i]){el.classList.add('bump')}});
-  $('in0')?.focus({preventScroll:true});
+  const g=G();const r={t:Date.now(),s:{}};
+  g.players.forEach(p=>{const v=parseInt(($('in-'+p.id).value||'').replace(/[^0-9]/g,''),10)||0;r.s[p.id]=neg[p.id]?-v:v});
+  g.rounds.push(r);g.updated=Date.now();neg={};save();render();
+  g.players.forEach(p=>{if(r.s[p.id])$('t-'+p.id)?.classList.add('bump')});
+  $('in-'+g.players[0].id)?.focus({preventScroll:true});
 }
-$('addBtn').onclick=addHand;
-$('undoBtn').onclick=()=>{if(!S.rounds.length)return;S.rounds.pop();save();render()};
 
-function start(data){
-  let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-  S=(data&&data.players)?data:(saved&&saved.players?saved:JSON.parse(JSON.stringify(sample)));
-  render();
+document.addEventListener('click',e=>{
+  const c=k=>e.target.closest('['+k+']'),g=G();
+  if(e.target.closest('#hNew,#emptyNew'))return newGame();
+  if(e.target.closest('#hBack'))return go('home',null);
+  if(e.target.closest('#hEdit'))return go('edit');
+  if(e.target.closest('#hDone')){g.players.forEach((p,i)=>{if(!p.name.trim())p.name='Player '+(i+1)});if(!g.name.trim())g.name='Game';return go('score');}
+  if(e.target.closest('#close')||e.target.id==='sheet'){$('sheet').hidden=true;return;}
+  if(e.target.closest('.tab')){S.view=e.target.closest('.tab').dataset.t;save();return render();}
+  let el;
+  if(el=c('data-g'))return go('score',el.dataset.g);
+  if(S.view==='new'){
+    const d=draft;const keep=()=>{d.name=$('gName').value;document.querySelectorAll('.pn').forEach(x=>d.names[+x.dataset.i]=x.value)};
+    if(el=c('data-preset')){keep();const p=PRESETS.find(x=>x[0]===el.dataset.preset);d.name=p[0];d.low=!!p[1];return render();}
+    if(el=c('data-low')){keep();d.low=el.dataset.low==='1';return render();}
+    if(el=c('data-copy')){keep();const src=S.games.find(x=>x.id===el.dataset.copy);d.names=src.players.map(p=>p.name);d.n=d.names.length;return render();}
+    if(e.target.closest('#minus')){keep();if(d.n>1)d.n--;return render();}
+    if(e.target.closest('#plus')){keep();if(d.n<12)d.n++;return render();}
+    return;
+  }
+  if(S.view==='score'&&(el=c('data-p')))return openPlayer(el.dataset.p);
+  if(S.view==='score'&&(el=c('data-s'))){const id=el.dataset.s;neg[id]=!neg[id];el.textContent=neg[id]?'−':'+';$('in-'+id).focus();return;}
+  if(S.view==='log'&&(el=c('data-h'))&&el.tagName==='TR')return openHand(+el.dataset.h);
+  if(S.view==='edit'){
+    const P=g.players;
+    if(el=c('data-low')){g.low=el.dataset.low==='1';save();return render();}
+    if(el=c('data-up')){const i=+el.dataset.up;[P[i-1],P[i]]=[P[i],P[i-1]];save();return render();}
+    if(el=c('data-down')){const i=+el.dataset.down;[P[i+1],P[i]]=[P[i],P[i+1]];save();return render();}
+    if(el=c('data-rm')){ask='rm'+el.dataset.rm;return render();}
+    if(el=c('data-rmyes')){const id=el.dataset.rmyes;g.players=P.filter(p=>p.id!==id);g.rounds.forEach(r=>delete r.s[id]);ask=null;g.updated=Date.now();save();return render();}
+    if(c('data-cancel')){ask=null;return render();}
+    if(e.target.closest('#addP')){const p={id:uid(),name:''};P.push(p);g.rounds.forEach(r=>r.s[p.id]=0);save();render();document.querySelector(`.en[data-id="${p.id}"]`)?.focus();return;}
+    if(e.target.closest('#reset')){ask='reset';return render();}
+    if(e.target.closest('#resetYes')){g.rounds=[];ask=null;g.updated=Date.now();save();return go('score');}
+    if(e.target.closest('#del')){ask='del';return render();}
+    if(e.target.closest('#delYes')){S.games=S.games.filter(x=>x.id!==g.id);return go('home',null);}
+  }
+});
+document.addEventListener('input',e=>{
+  const g=G();
+  if(S.view==='edit'&&e.target.id==='eName'){g.name=e.target.value;save();}
+  if(S.view==='edit'&&e.target.classList.contains('en')){g.players.find(p=>p.id===e.target.dataset.id).name=e.target.value;save();}
+});
+document.addEventListener('submit',e=>{
+  if(e.target.id!=='nf')return;e.preventDefault();
+  const d=draft;d.name=$('gName').value;document.querySelectorAll('.pn').forEach(x=>d.names[+x.dataset.i]=x.value);
+  const g={id:uid(),name:d.name.trim()||'Game '+(S.games.length+1),low:d.low,players:d.names.slice(0,d.n).map((n,i)=>({id:uid(),name:n.trim()||'Player '+(i+1)})),rounds:[],updated:Date.now()};
+  S.games.push(g);go('score',g.id);
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')$('sheet').hidden=true;
+  if(S.view!=='score'||e.key!=='Enter'||!e.target.id?.startsWith('in-'))return;
+  e.preventDefault();const P=G().players,i=P.findIndex(p=>'in-'+p.id===e.target.id);
+  if(P[i+1])$('in-'+P[i+1].id).focus();else addHand();
+});
+$('addBtn').onclick=addHand;
+$('undoBtn').onclick=()=>{const g=G();if(!g.rounds.length)return;g.rounds.pop();g.updated=Date.now();save();render()};
+
+load();render();
 }
-window.claude?.hot?.snapshot?.(()=>S);
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-}
-</script>
-<script>
 if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 </script>
 </body>
